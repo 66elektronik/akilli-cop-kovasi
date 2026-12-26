@@ -1,0 +1,37 @@
+{
+  "assembly_objects": 131,
+  "positive_volume_interferences": 0,
+  "occt_common_tests": 415,
+  "volume_tolerance_mm3": 0.0001,
+  "static_pairs_broad_phase": 8515,
+  "table": "radial bounds, 360 degrees",
+  "flaps": "continuous outer bounds plus 1 degree samples",
+  "door_mm": 190,
+  "entry_gauges_mm": [
+    [
+      120,
+      70
+    ],
+    [
+      140,
+      140
+    ]
+  ],
+  "vertical_gauge_diameter_mm": 140,
+  "target_deg": [
+    -120,
+    0,
+    120
+  ],
+  "bucket_offset_deg": [
+    -1,
+    1
+  ],
+  "not_evaluated": [
+    "friction",
+    "fall dynamics",
+    "actuator loads",
+    "electrical operation",
+    "manufacturing error"
+  ]
+}

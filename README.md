@@ -1,3 +1,28 @@
+# Akıllı atık kutusu V3
+
+**164 × 174 mm giriş · çift kanat · rulmanlı döner tabla · üç çıkarılabilir kutu**
+
+Bu sürümde hazne tek ve sabit. Kamera sınıflandırdıktan sonra ilgili kutu tepsinin altına gelir. Dört ışın geçişi izler. Prototip henüz fiziksel olarak sınanmadı. Yerel fotoğraflarla model eğitimi ve servo ayarı gerekiyor.
+
+![Açık giriş ve düşüş anı](V3.png)
+
+| İndir | İçerik |
+|---|---|
+| **[AkilliKova-V3.zip](AkilliKova-V3.zip?raw=true)** | Tüm V3 kaynakları, baskı parçaları, kesim dosyaları, montaj, kılavuz ve testler |
+| [V3-Kurulum.md](V3-Kurulum.md) | Malzeme, ölçüler, kablo düzeni ve yazılım kurulumu |
+| [V3-3D.html](V3-3D.html?raw=true) | Çevrimdışı hareketli görünüm. İndirdikten sonra tarayıcıda açın |
+| [V3-Baski.zip](V3-Baski.zip?raw=true) | 53 ayrı STL ve STEP, adet tablosu, 7 levha için DXF ve STEP |
+| [V3-Kaynak.zip](V3-Kaynak.zip?raw=true) | Raspberry Pi, model eğitimi, CAD üretimi, testler ve ayarlar |
+| [V3.step](V3.step?raw=true) · [DROP.step](DROP.step?raw=true) · [ELECTRONICS.step](ELECTRONICS.step?raw=true) | Montaj, açık kanat kesiti, elektronik yerleşim |
+| [V3-Devre.svg](V3-Devre.svg) | Bağlantı şeması |
+| [V3-Test.json](V3-Test.json) | CAD denetimi kapsamı |
+
+V3 yazılımı için arşivi açın ve V3 klasöründe çalışın. Ana giriş **pi/main.py**. Eski raspi, training, cad ve simulation klasörleri önceki sürüme aittir.
+
+<details>
+<summary>Eski V2 ve V1 projeleri • arşiv</summary>
+
+
 # V2 • [Yeni mekanizma ve kurulum](KURULUM-V2.md)
 [V2 paketini indir](AkilliKova-V2.zip?raw=true) • Arşivi çıkartın. V2 için v2/sorter.py kullanın. Aşağıdaki eski V1 bağlantıları ve açıları V2 ile uyumsuzdur.
 
@@ -226,3 +251,5 @@ Bu proje atıkların kaynak ayrımını otomatikleştirerek:
 ---
 **Lisans:** MIT — eğitim amaçlı serbestçe kullanın, geliştirin. ♻️
 
+
+</details>
