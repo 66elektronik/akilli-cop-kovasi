@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+*.log
+logs/
+training/output/
+training/dataset/metal/*.jpg
+training/dataset/cam/*.jpg
+training/dataset/kagit/*.jpg
+.DS_Store
+Thumbs.db

@@ -1,0 +1,26 @@
+# Raspberry Pi üzerinde çalışan kodun bağımlılıkları
+# Kurulum: pip install -r requirements-pi.txt
+# (setup_pi.sh bunları otomatik kurar)
+
+numpy
+PyYAML
+
+# TFLite çıkarım motoru — Pi ARM için hafif paket.
+# Kurulamazsa classifier.py otomatik olarak tensorflow.lite'a düşer.
+tflite-runtime
+
+# GPIO kontrol (servo backend: gpio, tetikleyici, doluluk sensörü)
+RPi.GPIO
+
+# OpenCV — görüntü işleme (piwheels üzerinden ARM derlenmiş gelir)
+opencv-python
+
+# --- Opsiyonel: PCA9685 servo sürücüsü kullanıyorsanız ---
+# adafruit-circuitpython-servokit
+# adafruit-circuitpython-busdevice
+
+# --- Notlar ---
+# picamera2 / picamera sistem paketi olarak kurulur (setup_pi.sh Adım 3),
+# pip ile KURULMASIN.
+# opencv-python çok yer kaplar; gerekmezse system package tercih edin:
+#   sudo apt install -y python3-opencv

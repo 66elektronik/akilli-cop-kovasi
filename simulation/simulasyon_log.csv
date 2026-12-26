@@ -1,0 +1,7 @@
+zaman,dosya,tahmin,guven,esik_alti,aksiyon
+2026-12-26 13:15:08,cam_sari.jpg,cam,0.839,0,cam kovasına atıldı
+2026-12-26 13:15:08,kagit_beyaz.jpg,cam,0.428,1,reddedildi
+2026-12-26 13:15:08,metal_gri.jpg,metal,0.599,1,reddedildi
+2026-12-26 13:17:00,cam_sari.jpg,metal,0.634,0,metal kovasına atıldı
+2026-12-26 13:17:00,kagit_beyaz.jpg,metal,0.444,1,reddedildi
+2026-12-26 13:17:01,metal_gri.jpg,cam,0.682,0,cam kovasına atıldı

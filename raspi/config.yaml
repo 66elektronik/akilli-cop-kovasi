@@ -1,0 +1,65 @@
+# =====================================================
+# Akıllı Çöp Kovası — Yapılandırma Dosyası
+# Tüm ayarlar buradan yönetilir.
+# =====================================================
+
+# --- Model ayarları ---
+model:
+  # int8 quantized model Pi 3'te daha hızlıdır (önerilen)
+  tflite_path: "model/cop_kovasi_modeli_int8.tflite"
+  labels_path: "model/labels.txt"
+  img_size: 224          # Model giriş boyutu (MobileNetV2: 224)
+  threshold: 0.60        # Minimum güven eşişi; altında → kapak açılmaz, "bilinmiyor" loglanır
+
+# --- Kamera ayarları ---
+camera:
+  backend: "picamera2"   # picamera2 (Bookworm) | picamera (Bullseye) | opencv (USB kamera)
+  width: 640
+  height: 480
+  warmup_frames: 5       # İlk kareler parlaklık için atılır
+
+# --- Servo ayarları ---
+servo:
+  backend: "pca9685"     # pca9685 (önerilen) | gpio | mock (PC testi için)
+  # PCA9685 ayarları
+  pca_i2c_address: 0x40
+  pca_frequency: 50      # Hz
+  pca_channels:          # Kanal → kova eşlemesi
+    metal: 0
+    cam: 1
+    kagit: 2
+  # GPIO ayarları (backend: gpio ise) — tek servo test için
+  gpio_pin: 18
+  # PCA9685 ve GPIO için ortak ayarlar
+  min_pulse: 500         # µs → 0° (SG90 için 500-2400, MG996R için 500-2500)
+  max_pulse: 2400        # µs → 180°
+  angles:
+    closed: 90           # Kapalı konum (yatay, kutuyu kapatır)
+    open: 45             # Açık konum (eğik, çöp düşer)
+  open_hold_seconds: 3.0 # Kapak açık kalma süresi
+
+# --- Tetikleyici ayarları ---
+trigger:
+  mode: "button"         # button | pir | manual | continuous
+  button_pin: 23         # trigger.mode: button → GPIO23 (dahili pull-up)
+  pir_pin: 24            # trigger.mode: pir → GPIO24
+  continuous_delay: 2.0  # trigger.mode: continuous → saniye cinsinden bekleme
+
+# --- Doluluk sensörü (HC-SR04, opsiyonel) ---
+fill_sensor:
+  enabled: false
+  trig_pin: 5
+  echo_pin: 6
+  bin_height_cm: 25.0    # Sensörden kutu tabanına yükseklik
+  alert_threshold_pct: 85.0  # Bu doluluk oranını aşınca uyarı loglanır
+
+# --- Loglama ---
+logging:
+  enabled: true
+  csv_path: "logs/sort_log.csv"
+  verbose: true          # Konsola da yaz
+
+# --- Sistem ---
+system:
+  loop_sleep: 0.1        # Ana döngü bekleme süresi (saniye)
+  capture_retries: 2     # Düşük güven durumunda tekrar çekim denemesi

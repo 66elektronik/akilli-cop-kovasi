@@ -1,0 +1,8 @@
+# Model eğitimi bağımlılıkları (PC / Google Colab)
+# Kurulum: pip install -r requirements-training.txt
+
+tensorflow>=2.13
+numpy
+# Pillow yalnızca simülasyonda cv2 yoksa gerek oluyor:
+pillow
+pyyaml
