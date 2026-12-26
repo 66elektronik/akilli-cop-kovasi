@@ -1,3 +1,6 @@
+# V2 • [Yeni mekanizma ve kurulum](KURULUM-V2.md)
+[V2 paketini indir](AkilliKova-V2.zip?raw=true) • Arşivi çıkartın. V2 için v2/sorter.py kullanın. Aşağıdaki eski V1 bağlantıları ve açıları V2 ile uyumsuzdur.
+
 # ♻️ Akıllı Çöp Kovası — Raspberry Pi 3 + Kamera
 
 Metal / Cam / Kağıt ayrımı yapan, görüntü işleme ile otomatik sınıflandıran çevreci çöp kovası projesi.
@@ -222,3 +225,4 @@ Bu proje atıkların kaynak ayrımını otomatikleştirerek:
 
 ---
 **Lisans:** MIT — eğitim amaçlı serbestçe kullanın, geliştirin. ♻️
+
