@@ -24,20 +24,47 @@ Metal / Cam / Kağıt ayrımı yapan, görüntü işleme ile otomatik sınıflan
 | 5V 4A güç kaynağı | 1 | Servolar + Pi (aynı GND!) |
 | 3 kutu + mekanik kapak sistemi | 1 | Fiziksel ayrıştırma |
 
-Detaylı bağlantı şeması: [`docs/BAGLANTI.md`](docs/BAGLANTI.md) | Malzeme listesi: [`electronics/BOM.csv`](electronics/BOM.csv)
+Detaylı bağlantı şeması: [`docs/BAGLANTI.md`](docs/BAGLANTI.md) | 3D Baskı & Kablo Kanalı Montaj Rehberi: [`docs/3D_BASKI_VE_MONTAJ_REHBERI.md`](docs/3D_BASKI_VE_MONTAJ_REHBERI.md) | Malzeme listesi: [`electronics/BOM.csv`](electronics/BOM.csv)
 
-## 📐 3D CAD Modeli & Devre Şeması
+## 📐 3D CAD Modeli, Çalışan Düşürme Mekaniği, 3D Baskı Parçaları & Devre Şeması
 
-### 3D Montaj Görünümü (STEP / STL — Tam Otomatik Pan-Tilt Yönlendirme, Çakışma Sıfır)
+### 1. Tam Kapalı 3D Montaj Görünümü (Tek Giriş Pencereli + Çıkarılabilir 3 Çekmece Kutu)
 
 ![Akıllı Çöp Kovası 3D CAD Görünümü](cad/akilli_cop_kovasi_views.png)
 
-- **Parametrik 3D CAD Kaynağı:** [`cad/akilli_cop_kovasi_3d.py`](cad/akilli_cop_kovasi_3d.py) (Build123d / OpenCASCADE)
-- **ISO-10303 STEP Montajı:** [`cad/akilli_cop_kovasi.step`](cad/akilli_cop_kovasi.step) (406 × 466 × 486 mm, renkli katı montaj, B-Rep & çakışma doğrulamalı)
-- **3D Baskı / Mesh STL:** [`cad/akilli_cop_kovasi.stl`](cad/akilli_cop_kovasi.stl)
-- **Çeyrek Kesit Görünümü:** [`cad/akilli_cop_kovasi_section_views.png`](cad/akilli_cop_kovasi_section_views.png)
+- **Tam Montaj STEP (Kapalı Bekleme Konumu):** [`cad/akilli_cop_kovasi.step`](cad/akilli_cop_kovasi.step) (`316 × 348 × 450 mm`, 19 renkli katı parça, **0.0 mm³ çakışma**)
+- **Tam Montaj STL:** [`cad/akilli_cop_kovasi.stl`](cad/akilli_cop_kovasi.stl)
+- **Parametrik Build123d Kaynak Kodu:** [`cad/akilli_cop_kovasi_3d.py`](cad/akilli_cop_kovasi_3d.py)
 
-### Elektronik Devre ve Bağlantı Şeması
+### 2. Aktif Düşürme & Yönlendirme Mekaniği Kesit Görünümü (`Tilt = 65°` + `Pan = -65° Metal`)
+
+![Aktif Düşürme ve Yönlendirme Kesiti](cad/akilli_cop_kovasi_bosaltma_ani_section_views.png)
+
+- **Kablo Dolanmasız Sabit Çift Servo Mimarisi:** Hem **Pan servosu (`CH0`)** hem **Tilt/Düşürme servosu (`CH1`)** sabit yuvalardadır; kablolar gövde içine entegre **gizli halka kablo galerisi, arka dikey kablo bacası (`26×14 mm`) ve alt omurga tünelinden (`18×20 mm`)** doğrudan arka elektronik kutusuna geçer.
+- **Aktif Boşaltma Anı STEP & STL:** [`cad/akilli_cop_kovasi_bosaltma_ani.step`](cad/akilli_cop_kovasi_bosaltma_ani.step) | [`cad/akilli_cop_kovasi_bosaltma_ani.stl`](cad/akilli_cop_kovasi_bosaltma_ani.stl)
+
+### 3. 3D Yazıcı İçin Tek Tek Parçalar (`cad/parcalar_3d_baski/` — Tümü ≤ `220 × 220 × 230 mm`)
+
+![3D Baskı 10 Ayrı Parça Kataloğu](cad/parcalar_3d_baski/parca_katalogu.png)
+
+Standart ev tipi 3D yazıcılarda (Ender-3, Bambu Lab, Prusa, Creality K1 vb.) doğrudan basılmaya hazır **10 ayrı modüler parça** (hem `.stl` hem `.step`):
+
+| # | Parça | 3D Baskı `.STL` | CAD `.STEP` |
+|---|---|---|---|
+| **01** | Merkez Taban, Pan Servo Sütunu & Alt Kablo Tüneli | [`.stl`](cad/parcalar_3d_baski/01_merkez_taban_ve_kablo_omurgasi.stl) | [`.step`](cad/parcalar_3d_baski/01_merkez_taban_ve_kablo_omurgasi.step) |
+| **02** | Çıkarılabilir Metal Çekmece Kutusu (Sol) | [`.stl`](cad/parcalar_3d_baski/02_cikabilir_kutu_metal_sol.stl) | [`.step`](cad/parcalar_3d_baski/02_cikabilir_kutu_metal_sol.step) |
+| **03** | Çıkarılabilir Cam Çekmece Kutusu (Orta) | [`.stl`](cad/parcalar_3d_baski/03_cikabilir_kutu_cam_orta.stl) | [`.step`](cad/parcalar_3d_baski/03_cikabilir_kutu_cam_orta.step) |
+| **04** | Çıkarılabilir Kağıt Çekmece Kutusu (Sağ) | [`.stl`](cad/parcalar_3d_baski/04_cikabilir_kutu_kagit_sag.stl) | [`.step`](cad/parcalar_3d_baski/04_cikabilir_kutu_kagit_sag.step) |
+| **05** | Döner Yakalama Hunisi & 38° Yönlendirme Oluğu | [`.stl`](cad/parcalar_3d_baski/05_doner_yonlendirme_olugu.stl) | [`.step`](cad/parcalar_3d_baski/05_doner_yonlendirme_olugu.step) |
+| **06** | Tek Giriş Pencereli Kapalı Kule & Arka Kablo Bacası | [`.stl`](cad/parcalar_3d_baski/06_ust_kapali_ayristirma_kulesi.stl) | [`.step`](cad/parcalar_3d_baski/06_ust_kapali_ayristirma_kulesi.step) |
+| **07** | Tam Kapalı Üst Kamera Kapağı & CSI Kablo Kanalı | [`.stl`](cad/parcalar_3d_baski/07_ust_kamera_kapagi.stl) | [`.step`](cad/parcalar_3d_baski/07_ust_kamera_kapagi.step) |
+| **08** | Merkez-Milli Ø117 mm Düşürme Klapesi (Tilt Tabla) | [`.stl`](cad/parcalar_3d_baski/08_dusurme_klapesi_tilt_tabla.stl) | [`.step`](cad/parcalar_3d_baski/08_dusurme_klapesi_tilt_tabla.step) |
+| **09** | Arka Elektronik Kutusu (Standoff'lu & Çift Kablo Portlu) | [`.stl`](cad/parcalar_3d_baski/09_arka_elektronik_kutusu.stl) | [`.step`](cad/parcalar_3d_baski/09_arka_elektronik_kutusu.step) |
+| **10** | Elektronik Kutusu Arka Servis Kapağı | [`.stl`](cad/parcalar_3d_baski/10_elektronik_kutusu_kapagi.stl) | [`.step`](cad/parcalar_3d_baski/10_elektronik_kutusu_kapagi.step) |
+
+Detaylı dilimleyici ayarları, kablo geçirme sırası ve montaj adımları: [`docs/3D_BASKI_VE_MONTAJ_REHBERI.md`](docs/3D_BASKI_VE_MONTAJ_REHBERI.md)
+
+### 4. Elektronik Devre ve Bağlantı Şeması
 
 ![Akıllı Çöp Kovası Devre ve Bağlantı Şeması](electronics/devre_semasi.png)
 

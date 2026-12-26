@@ -36,8 +36,8 @@ servo:
     cam: 90              # Orta bölme (0° → Cam)
     kagit: 150           # Sağ bölme (+60° → Kağıt)
   tilt_angles:
-    flat: 90             # Yatay bekleme & kamera çekim konumu
-    dump: 35             # Eğik boşaltma konumu (çöp oluktan hedef bölmeye kayar)
+    flat: 90             # Yatay bekleme & kamera çekim konumu (boğaz kapalı)
+    dump: 25             # 65° eğik boşaltma konumu (çöp dikey boğazdan döner oluğa düşer!)
   pan_settle_seconds: 0.8   # Kule döndükten sonra dengeleme süresi
   open_hold_seconds: 2.0    # Tepsinin eğik kalma (boşaltma) süresi
 
