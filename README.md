@@ -4,11 +4,11 @@ Metal / Cam / Kağıt ayrımı yapan, görüntü işleme ile otomatik sınıflan
 
 ## 🎯 Nasıl Çalışır?
 
-1. **Algılama** — Buton, PIR sensörü veya sürekli modda kovaya atılan çöp algılanır
-2. **Görüntüleme** — Kamera üstten fotoğraf çeker (Raspberry Pi Kamera Modülü)
+1. **Tek Hazneye Bırakma & Algılama** — Kullanıcı çöpü üstteki **tek merkezi muayene tepsisine** bırakır; PIR sensörü (HC-SR501) veya buton otomatik tetikler
+2. **Görüntüleme** — Üst kemerdeki Raspberry Pi Kamera Modülü v2/v3 tam üstten fotoğraf çeker
 3. **Sınıflandırma** — MobileNetV2 ile eğitilmiş TensorFlow Lite modeli görüntüyü analiz eder
    (`metal` / `cam` / `kagit` — %85-95 doğruluk hedefi)
-4. **Ayrıştırma** — Tahmini doğru kovaya açılan servo kapak çöpü ilgili kutuya düşürür
+4. **Tam Otomatik Servo Yönlendirme (İnsan Müdahalesiz)** — **Pan servosu (MG996R CH0)** döner kuleyi ve oluğu ilgili bölmeye çevirir (`30°` Metal / `90°` Cam / `150°` Kağıt), ardından **Tilt servosu (MG996R CH1)** tepsiyi `35°` eğerek çöpü hedef kutuya kendisi kaydırır
 5. **Kayıt** — Her atık loglanır (CSV); ultrasonik sensör doluluk oranını izler
 
 ## 🧰 Donanım Listesi
@@ -17,7 +17,7 @@ Metal / Cam / Kağıt ayrımı yapan, görüntü işleme ile otomatik sınıflan
 |---|---|---|
 | Raspberry Pi 3 (B/B+) | 1 | Beyin — görüntü işleme + kontrol |
 | Raspberry Pi Kamera Modülü (v2/v3) | 1 | Çöp görüntüsü |
-| MG996R servo (veya SG90 hafif yükler için) | 3 | Kapak açma/kapama (1 kova = 1 servo) |
+| MG996R servo (metal dişli) | 2 | Pan yönlendirme (CH0: 30°/90°/150°) + Tilt boşaltma (CH1: 90°→35°) |
 | HC-SR04 ultrasonik sensör | 1 (ops.) | Kova doluluk ölçümü |
 | PIR sensör (HC-SR501) veya buton | 1 | Çöp algılama tetikleyicisi |
 | PCA9685 servo sürücü (I2C) | 1 (önerilen) | Kararlı servo PWM üretimi |
@@ -28,12 +28,12 @@ Detaylı bağlantı şeması: [`docs/BAGLANTI.md`](docs/BAGLANTI.md) | Malzeme l
 
 ## 📐 3D CAD Modeli & Devre Şeması
 
-### 3D Montaj Görünümü (STEP / STL — 19 Parça, Çakışma Sıfır)
+### 3D Montaj Görünümü (STEP / STL — Tam Otomatik Pan-Tilt Yönlendirme, Çakışma Sıfır)
 
 ![Akıllı Çöp Kovası 3D CAD Görünümü](cad/akilli_cop_kovasi_views.png)
 
 - **Parametrik 3D CAD Kaynağı:** [`cad/akilli_cop_kovasi_3d.py`](cad/akilli_cop_kovasi_3d.py) (Build123d / OpenCASCADE)
-- **ISO-10303 STEP Montajı:** [`cad/akilli_cop_kovasi.step`](cad/akilli_cop_kovasi.step) (484 × 330 × 478 mm, 19 renkli katı parça, B-Rep & çakışma doğrulamalı)
+- **ISO-10303 STEP Montajı:** [`cad/akilli_cop_kovasi.step`](cad/akilli_cop_kovasi.step) (406 × 466 × 486 mm, renkli katı montaj, B-Rep & çakışma doğrulamalı)
 - **3D Baskı / Mesh STL:** [`cad/akilli_cop_kovasi.stl`](cad/akilli_cop_kovasi.stl)
 - **Çeyrek Kesit Görünümü:** [`cad/akilli_cop_kovasi_section_views.png`](cad/akilli_cop_kovasi_section_views.png)
 

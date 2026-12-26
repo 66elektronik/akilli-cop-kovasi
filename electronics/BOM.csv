@@ -2,9 +2,8 @@ Ref,Parca,Deger_Model,Adet,Gorev,Baglanti_Pini
 U1,Raspberry Pi 3,Model B / B+,1,Ana islemci + TFLite goruntu isleme,5V PSU + CSI + GPIO + I2C
 U2,PCA9685,16-Kanal 12-bit I2C PWM,1,3x servo kararli PWM surucu (0x40),GPIO2(SDA) / GPIO3(SCL) / 3.3V / 5V_SERVO
 U3,Pi Kamera Modulu,v2 (8MP) veya v3,1,Ustten dikey cop goruntusu,15-pin CSI Ribbon
-M1,MG996R Servo,Metal Disli 10-20 kg.cm,1,Metal bolmesi kapak tahriki,PCA9685 CH0
-M2,MG996R Servo,Metal Disli 10-20 kg.cm,1,Cam bolmesi kapak tahriki,PCA9685 CH1
-M3,MG996R Servo,Metal Disli 10-20 kg.cm,1,Kagit bolmesi kapak tahriki,PCA9685 CH2
+M1,MG996R Servo,Metal Disli 10-20 kg.cm,1,Pan / Doner Yonlendirme Kulesi (Metal:30 / Cam:90 / Kagit:150),PCA9685 CH0
+M2,MG996R Servo,Metal Disli 10-20 kg.cm,1,Tilt / Merkezi Tepsi Bosaltma (Yatay:90 -> Dokum:35),PCA9685 CH1
 S1,HC-SR04,Ultrasonik Mesafe Sensoru,1,Kova doluluk olcumu (25 cm),TRIG=GPIO5 / ECHO=GPIO6 (1k/2k bolucu ile)
 S2,HC-SR501,PIR Hareket Sensoru,1,Otomatik cop algilama tetikleyicisi,OUT=GPIO24 / 5V / GND
 SW1,Tetikleme Butonu,16mm Normalde Acik (NO),1,Manuel cop algilama tetikleyicisi,GPIO23 <-> GND (Dahili Pull-Up)

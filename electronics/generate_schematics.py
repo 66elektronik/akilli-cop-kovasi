@@ -65,8 +65,8 @@ def generate_matplotlib_schematic():
     ax.add_patch(frame)
     ax.text(90, 109.5, "AKILLI ÇÖP KOVASI — TAM DEVRE VE BAĞLANTI ŞEMASI",
             fontsize=15, fontweight="bold", ha="center", va="center", color="#0f172a")
-    ax.text(90, 106.0, "Raspberry Pi 3 (B/B+)  •  PCA9685 (I2C 0x40)  •  3x MG996R Servo  •  Pi Kamera v2 (CSI)  •  HC-SR04 (1kΩ/2kΩ Bölücü)  •  HC-SR501 PIR  •  Buton",
-            fontsize=8.5, ha="center", va="center", color="#475569")
+    ax.text(90, 106.0, "Raspberry Pi 3 (B/B+)  •  PCA9685 (I2C 0x40)  •  2x MG996R Pan-Tilt Otomatik Yönlendirme  •  Pi Kamera v2  •  HC-SR04 (1kΩ/2kΩ)  •  PIR  •  Buton",
+            fontsize=8.2, ha="center", va="center", color="#475569")
 
     # =========================================================================
     # 1. RASPBERRY PI 3 B/B+ (Left Center)
@@ -124,22 +124,21 @@ def generate_matplotlib_schematic():
     draw_pin(ax, pca_x, 74, "SCL", side="left", color="#7c3aed")
     draw_pin(ax, pca_x, 70, "GND", side="left", color="#0f172a")
 
-    draw_pin(ax, pca_x + pca_w, 87, "CH0 (Metal)", side="right", color="#ea580c")
-    draw_pin(ax, pca_x + pca_w, 81, "CH1 (Cam)", side="right", color="#ea580c")
-    draw_pin(ax, pca_x + pca_w, 75, "CH2 (Kağıt)", side="right", color="#ea580c")
+    draw_pin(ax, pca_x + pca_w, 87, "CH0 (Pan Yön)", side="right", color="#ea580c")
+    draw_pin(ax, pca_x + pca_w, 81, "CH1 (Tilt Dök)", side="right", color="#16a34a")
+    draw_pin(ax, pca_x + pca_w, 75, "CH2 (Yedek)", side="right", color="#64748b")
     draw_pin(ax, pca_x + 21, pca_y, "V+ (5V 4A Klemens)", side="left", color="#dc2626")
 
     # =========================================================================
-    # 4. 3x MG996R SERVO MOTORLAR (Top Right)
+    # 4. 2x MG996R PAN-TILT SERVO MOTORLAR (Top Right)
     # =========================================================================
     servos = [
-        ("SERVO 0 — METAL", "MG996R (CH0 • 45°/90°)", 134, 86, "#64748b"),
-        ("SERVO 1 — CAM",   "MG996R (CH1 • 45°/90°)", 134, 72, "#16a34a"),
-        ("SERVO 2 — KAĞIT", "MG996R (CH2 • 45°/90°)", 134, 58, "#2563eb"),
+        ("SERVO 1 — PAN (YÖNLENDİRME)", "MG996R CH0 • Metal:30° | Cam:90° | Kağıt:150°", 134, 84, "#ea580c"),
+        ("SERVO 2 — TİLT (BOŞALTMA)",   "MG996R CH1 • Yatay:90° → Eğik Döküm:35°",     134, 67, "#16a34a"),
     ]
     for idx, (stitle, ssub, sx, sy, shdr) in enumerate(servos):
-        draw_box(ax, sx, sy, 38, 11.5, stitle, ssub, facecolor="#f8fafc", edgecolor="#334155", header_color=shdr)
-        draw_pin(ax, sx, sy + 4.0, "PWM / 5V / GND", side="left", color="#ea580c")
+        draw_box(ax, sx, sy, 38, 13.5, stitle, ssub, facecolor="#f8fafc", edgecolor="#334155", header_color=shdr)
+        draw_pin(ax, sx, sy + 4.5, "PWM / 5V / GND", side="left", color=shdr)
 
     # =========================================================================
     # 5. GÜÇ DAĞITIM & 5V 4A GÜÇ KAYNAĞI (Center)
@@ -196,10 +195,9 @@ def generate_matplotlib_schematic():
     # PSU 5V -> PCA9685 V+
     draw_wire(ax, [(95, 62), (95, 68)], color="#dc2626", lw=2.8, label="5V 4A (+)", label_pos=(95, 65))
 
-    # PCA9685 -> 3x Servos (CH0, CH1, CH2)
-    draw_wire(ax, [(116, 87), (125, 87), (125, 90), (134, 90)], color="#ea580c", lw=2.0, label="CH0", label_pos=(125, 92.2))
-    draw_wire(ax, [(116, 81), (128, 81), (128, 76), (134, 76)], color="#16a34a", lw=2.0, label="CH1", label_pos=(125, 78.5))
-    draw_wire(ax, [(116, 75), (123, 75), (123, 62), (134, 62)], color="#2563eb", lw=2.0, label="CH2", label_pos=(125, 64.5))
+    # PCA9685 -> 2x Pan-Tilt Servos (CH0 Pan, CH1 Tilt)
+    draw_wire(ax, [(116, 87), (125, 87), (125, 88.5), (134, 88.5)], color="#ea580c", lw=2.2, label="CH0 Pan", label_pos=(125, 91.5))
+    draw_wire(ax, [(116, 81), (125, 81), (125, 71.5), (134, 71.5)], color="#16a34a", lw=2.2, label="CH1 Tilt", label_pos=(125, 76.0))
 
     # RPi 5V -> HC-SR04 VCC (route cleanly around PSU box via top/right corridor)
     draw_wire(ax, [rpi_pins["5V"], (66, 66), (66, 64.5), (120, 64.5), (120, 45), (134, 45)], color="#ef4444", lw=1.6, ls="--", label="5V Sensör", label_pos=(66, 61.5))
@@ -255,9 +253,8 @@ def generate_dxf_schematic():
         (115, 125, 65, 55, "PCA9685 (I2C 0x40)"),
         (115, 75, 65, 35,  "HARICI GUC 5V 4A + 1000uF"),
         (115, 30, 65, 32,  "1k/2k GERILIM BOLUCU"),
-        (215, 155, 65, 22, "SERVO 0: METAL (CH0)"),
-        (215, 125, 65, 22, "SERVO 1: CAM (CH1)"),
-        (215, 95, 65, 22,  "SERVO 2: KAGIT (CH2)"),
+        (215, 150, 65, 26, "SERVO 1: PAN (CH0 30/90/150)"),
+        (215, 112, 65, 26, "SERVO 2: TILT (CH1 90->35)"),
         (215, 58, 65, 26,  "HC-SR04 ULTRASONIK"),
         (215, 32, 65, 18,  "BUTON (GPIO23)"),
         (215, 10, 65, 18,  "HC-SR501 PIR (GPIO24)"),

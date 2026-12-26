@@ -1,6 +1,6 @@
 # =====================================================
 # Akıllı Çöp Kovası — Yapılandırma Dosyası
-# Tüm ayarlar buradan yönetilir.
+# Tam Otomatik Pan-Tilt Yönlendirmeli Ayrıştırma
 # =====================================================
 
 # --- Model ayarları ---
@@ -9,7 +9,7 @@ model:
   tflite_path: "model/cop_kovasi_modeli_int8.tflite"
   labels_path: "model/labels.txt"
   img_size: 224          # Model giriş boyutu (MobileNetV2: 224)
-  threshold: 0.60        # Minimum güven eşişi; altında → kapak açılmaz, "bilinmiyor" loglanır
+  threshold: 0.60        # Minimum güven eşiği; altında → döküm yapılmaz, "bilinmiyor" loglanır
 
 # --- Kamera ayarları ---
 camera:
@@ -18,29 +18,42 @@ camera:
   height: 480
   warmup_frames: 5       # İlk kareler parlaklık için atılır
 
-# --- Servo ayarları ---
+# --- Servo ayarları (2 Eksenli Otomatik Pan-Tilt Yönlendirme) ---
 servo:
   backend: "pca9685"     # pca9685 (önerilen) | gpio | mock (PC testi için)
-  # PCA9685 ayarları
+  mechanism: "pan_tilt"  # pan_tilt (otomatik yönlendirme) | multi_flap (eski 3 kapaklı mod)
   pca_i2c_address: 0x40
   pca_frequency: 50      # Hz
-  pca_channels:          # Kanal → kova eşlemesi
+  min_pulse: 500         # µs → 0° (MG996R için 500-2500)
+  max_pulse: 2500        # µs → 180°
+
+  # Pan-Tilt otomatik yönlendirme kanalları (insan müdahalesiz tek hazne)
+  pan_channel: 0         # CH0: Döner yönlendirme kulesi (MG996R)
+  tilt_channel: 1        # CH1: Merkezi tepsi devirme / boşaltma (MG996R)
+  pan_angles:
+    home: 90             # Bekleme konumu (orta)
+    metal: 30            # Sol bölme (-60° → Metal)
+    cam: 90              # Orta bölme (0° → Cam)
+    kagit: 150           # Sağ bölme (+60° → Kağıt)
+  tilt_angles:
+    flat: 90             # Yatay bekleme & kamera çekim konumu
+    dump: 35             # Eğik boşaltma konumu (çöp oluktan hedef bölmeye kayar)
+  pan_settle_seconds: 0.8   # Kule döndükten sonra dengeleme süresi
+  open_hold_seconds: 2.0    # Tepsinin eğik kalma (boşaltma) süresi
+
+  # Eski 3 kapaklı mod uyumluluğu (mechanism: multi_flap seçilirse)
+  pca_channels:
     metal: 0
     cam: 1
     kagit: 2
-  # GPIO ayarları (backend: gpio ise) — tek servo test için
   gpio_pin: 18
-  # PCA9685 ve GPIO için ortak ayarlar
-  min_pulse: 500         # µs → 0° (SG90 için 500-2400, MG996R için 500-2500)
-  max_pulse: 2400        # µs → 180°
   angles:
-    closed: 90           # Kapalı konum (yatay, kutuyu kapatır)
-    open: 45             # Açık konum (eğik, çöp düşer)
-  open_hold_seconds: 3.0 # Kapak açık kalma süresi
+    closed: 90
+    open: 45
 
 # --- Tetikleyici ayarları ---
 trigger:
-  mode: "button"         # button | pir | manual | continuous
+  mode: "pir"            # pir (önerilen otomatik algılama) | button | manual | continuous
   button_pin: 23         # trigger.mode: button → GPIO23 (dahili pull-up)
   pir_pin: 24            # trigger.mode: pir → GPIO24
   continuous_delay: 2.0  # trigger.mode: continuous → saniye cinsinden bekleme

@@ -21,11 +21,10 @@ PCA9685 16 kanal I2C servo sürücüsü, GPIO PWM jitter'ını önler.
 | VOC+ | **Ayrı 5V 4A (+)** | Servo güç girişi (klemens) |
 | GND | Ayrı 5V 4A (−) ve Pi GND | **Ortak toprak şart!** |
 
-| Kanal | Servo | Kova |
-|---|---|---|
-| CH0 | Metal servo | Metal kutusu |
-| CH1 | Cam servo | Cam kutusu |
-| CH2 | Kağıt servo | Kağıt kutusu |
+| Kanal | Servo | Görev | Açılar |
+|---|---|---|---|
+| CH0 | MG996R (Pan / Yönlendirme) | Döner yönlendirme kulesi + oluk | Metal: `30°` • Cam: `90°` • Kağıt: `150°` |
+| CH1 | MG996R (Tilt / Boşaltma) | Merkezi çöp koyma tepsisini eğme | Yatay bekleme: `90°` → Boşaltma: `35°` |
 
 I2C'yi etkinleştirin: `sudo raspi-config nonint do_i2c 0`
 Kontrol: `i2cdetect -y 1` → `0x40` görünmeli.
@@ -91,19 +90,23 @@ Ayrı 5V 4A (+) ═══════ PCA9685 VOC+ (servo güç klemensi)
 Ayrı 5V 4A (−) ═══════ PCA9685 GND  (yukarıyla ortak)
 ```
 
-## 8. Mekanik Kapak Tasarımı (3 bağımsız kapak)
+## 8. Tam Otomatik Pan-Tilt Yönlendirme Mekaniği (İnsan Müdahalesiz)
 
 ```
-   ┌─────────┬─────────┬─────────┐
-   │  METAL  │   CAM   │  KAĞIT  │   ← 3 kutu (yan yana)
-   └─────────┴─────────┴─────────┘
-        ▲         ▲         ▲
-       kapak     kapak     kapak      ← her kutunun ağzında 1 servo kapağı
-   ─────────────────────────────
-        📷 kamera üstten, ortak huni above
+                 📷 Pi Kamera v2 (Üst Kemer)
+                          │
+              ┌───────────┴───────────┐
+              │  MERKEZİ ÇÖP TEPSİSİ  │  ← Kullanıcı çöpü BURAYA (tek hazneye) bırakır
+              └───────────┬───────────┘
+                   [Tilt Servo CH1]      (90° yatay → 35° eğik döküm)
+                   [Pan  Servo CH0]      (30° Metal | 90° Cam | 150° Kağıt)
+                 ╱        │        ╲
+       ┌─────────┬─────────┬─────────┐
+       │  METAL  │   CAM   │  KAĞIT  │   ← 3 radyal bölme (alt silindirik gövde)
+       └─────────┴─────────┴─────────┘
 ```
 
-- Her kapağın eksenine servo kolu bağlanır (3D baskı veya karton/plastik)
-- Kapalı konum: 90° (yatay, kutuyu kapatır)
-- Açık konum: 45° (eğik, çöp kutuya kayar) — config'den ayarlanır
-- Servo torku: cam kapağı için MG996R (20 kg·cm), metal/kağıt için SG90 yeterli
+- Kullanıcı hangi kutuya atacağını seçmez; çöpü üstteki **tek merkezi muayene tepsisine** bırakır.
+- PIR sensör algılar → üstteki kamera fotoğraf çeker → MobileNetV2 sınıfı belirler.
+- **Pan servosu (CH0)** döner kuleyi ve kaydırak oluğunu ilgili bölmeye çevirir (`30°` Metal, `90°` Cam, `150°` Kağıt).
+- **Tilt servosu (CH1)** tepsiyi `35°` eğerek çöpü hedef kutuya kaydırır, ardından yatay (`90°`) ve merkez (`90°`) konumuna döner.
