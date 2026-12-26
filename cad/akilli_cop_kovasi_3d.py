@@ -52,8 +52,9 @@ EBOX_Y0 = BIN_R_OUT                    # Y = 195.0..263.0 (0 mm çakışma, tam 
 EBOX_Z0 = 60.0                         # Z: 60 .. 230
 
 # Renk paleti
-COL_BODY      = Color(0.86, 0.88, 0.91)   # Açık mat gri ana kova
-COL_ARCH      = Color(0.32, 0.37, 0.43)   # Koyu arduvaz kamera kemeri
+COL_BODY      = Color(0.86, 0.88, 0.91)   # Açık mat gri alt kova
+COL_ARCH      = Color(0.38, 0.43, 0.50)   # Arduvaz gri kapalı üst gövde
+COL_BEZEL     = Color(0.18, 0.62, 0.38)   # Yeşil çerçeveli çöp koyma ağzı
 COL_TURRET    = Color(0.95, 0.62, 0.14)   # Turuncu/amber döner yönlendirme mekanizması
 COL_TRAY      = Color(0.94, 0.96, 0.98)   # Beyaz merkezi çöp koyma tepsisi
 COL_EBOX      = Color(0.28, 0.32, 0.38)   # Arka elektronik kutusu
@@ -227,22 +228,54 @@ add_solid(tray_bp.part, "merkez_cop_koyma_tepsisi", COL_TRAY)
 
 
 # =============================================================================
-# 7. ÜST KAMERA KEMERİ & ÖN KONTROL PANELİ (ARCH BRIDGE)
+# 7. KAPALI ÜST GÖVDE & SADECE MATERYAL KOYMA PENCERESİ (ENCLOSED UPPER HOOD)
 # =============================================================================
-with BuildPart() as arch_bp:
-    # Sol ve sağ taşıyıcı kolonlar (alt kova üst flanşına Z = H_BIN'de tam temas)
-    for sx in (-BIN_R_OUT + 4.0, BIN_R_OUT - 4.0):
-        with Locations((sx, 0.0, H_BIN)):
-            Box(16.0, 56.0, Z_ARCH_TOP - H_BIN, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    # Üst yatay kamera köprüsü
-    with Locations((0.0, 0.0, Z_ARCH_TOP - 16.0)):
-        Box(2 * BIN_R_OUT + 8.0, 56.0, 16.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    # Kamera montaj yuvası (tam tepsi merkezinin üstünde, aşağı bakar)
-    with Locations((0.0, 0.0, Z_ARCH_TOP - 28.0)):
+WIN_W = 148.0               # Sadece materyal koyma açıklığı genişliği
+WIN_H = 92.0                # Sadece materyal koyma açıklığı yüksekliği
+WIN_Z0 = Z_TRAY + 2.0       # Tepsi üst hizasından başlar (Z: 334 .. 426)
+
+with BuildPart() as hood_bp:
+    # Tam kapalı silindirik üst dış kabuk (Z = H_BIN .. Z_ARCH_TOP, üst tavan dahil kapalı!)
+    with Locations((0.0, 0.0, H_BIN)):
+        Cylinder(radius=BIN_R_OUT, height=Z_ARCH_TOP - H_BIN,
+                 align=(Align.CENTER, Align.CENTER, Align.MIN))
+    # İç hacim oyuğu (üst tavan WALL*1.5 = 6 mm kalınlığında kapalı kalır)
+    with Locations((0.0, 0.0, H_BIN)):
+        Cylinder(radius=BIN_R_IN, height=(Z_ARCH_TOP - H_BIN) - 6.0,
+                 align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
+
+    # SADECE materyali merkezi tepsiye koyacağımız ön giriş penceresi (-Y ön yüz)
+    with Locations((0.0, -BIN_R_OUT - 10.0, WIN_Z0 - 4.0)):
+        Box(WIN_W, 45.0, WIN_H + 4.0, align=(Align.CENTER, Align.MIN, Align.MIN), mode=Mode.SUBTRACT)
+
+    # Tavan iç merkezinde Pi Kamera montaj yuvası (tam tepsi merkezinin üstünde, kapalı tavan altında)
+    with Locations((0.0, 0.0, Z_ARCH_TOP - 6.0 - 12.0)):
         Box(40.0, 40.0, 12.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
         with Locations((0.0, 0.0, -1.0)):
-            Cylinder(radius=7.0, height=14.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
-add_solid(arch_bp.part, "ust_kamera_kemeri", COL_ARCH)
+            Cylinder(radius=7.0, height=13.0, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
+
+    # Ön yüzde PIR sensör (+14°) ve Buton (-14°) için düz montaj kaideleri (tam düzlemsel oturma)
+    for m_deg, mw, mh in ((14.0, 28.0, 24.0), (-14.0, 20.0, 20.0)):
+        m_rad = math.radians(m_deg)
+        mr = BIN_R_OUT - 1.0   # Silindir duvarına 3 mm gömülü, dışarı +2 mm düz yüzey çıkarır (r_dış = BIN_R_OUT + 2.0)
+        with Locations((mr * math.sin(m_rad), -mr * math.cos(m_rad), WIN_Z0 + WIN_H + 22.0)):
+            with Locations(Rotation(0, 0, m_deg)):
+                Box(mw, 6.0, mh, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+
+add_solid(hood_bp.part, "kapali_ust_govde_tek_girisli", COL_ARCH)
+
+# Giriş penceresi alt/yan yönlendirme tüneli (materyali doğrudan merkezi tepsiye yönlendirir, iç kısmı kapatır)
+with BuildPart() as bezel_bp:
+    # Pencere kesimi içinde kalan tünel tabanı (Y: -182 .. -70, tepsi önü -66 mm ile çakışmaz)
+    sill_y_front = -182.0
+    sill_depth = 182.0 - 70.0
+    with Locations((0.0, sill_y_front, WIN_Z0 - 4.0)):
+        Box(WIN_W, sill_depth, 4.0, align=(Align.CENTER, Align.MIN, Align.MIN))
+    # Sol ve sağ yan kılavuz duvarları (materyalin yanlara düşmesini önler, sadece tepsi açık görünür)
+    for sx in (-(WIN_W / 2.0 - 2.0), +(WIN_W / 2.0 - 2.0)):
+        with Locations((sx, -175.0, WIN_Z0)):
+            Box(4.0, 175.0 - 70.0, WIN_H, align=(Align.CENTER, Align.MIN, Align.MIN))
+add_solid(bezel_bp.part, "materyal_giris_agzi_kilavuzu", COL_BEZEL)
 
 
 # =============================================================================
@@ -309,11 +342,12 @@ with BuildPart() as pwr_bp:
         Box(16.0, 8.5, 10.0, align=(Align.CENTER, Align.MIN, Align.CENTER))
 add_solid(pwr_bp.part, "guc_ve_seviye_karti", COL_PCB_PWR)
 
-# 9.4 Raspberry Pi Kamera Modülü v2 (üst kemer altında, merkezi tepsiye dikey bakar)
+# 9.4 Raspberry Pi Kamera Modülü v2 (kapalı üst tavan altında, merkezi tepsiye dikey bakar)
+CAM_MOUNT_Z = Z_ARCH_TOP - 6.0 - 12.0
 with BuildPart() as cam_bp:
-    with Locations((0.0, 0.0, Z_ARCH_TOP - 28.0 - 1.6)):
+    with Locations((0.0, 0.0, CAM_MOUNT_Z - 1.6)):
         Box(25.0, 24.0, 1.6, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    with Locations((0.0, 0.0, Z_ARCH_TOP - 28.0 - 1.6 - 6.0)):
+    with Locations((0.0, 0.0, CAM_MOUNT_Z - 1.6 - 6.0)):
         Cylinder(radius=4.5, height=6.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
 add_solid(cam_bp.part, "raspberry_pi_kamera", COL_PCB_RPI)
 
@@ -328,29 +362,39 @@ with BuildPart() as us_bp:
             Cylinder(radius=8.0, height=12.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
 add_solid(us_bp.part, "hc_sr04_ultrasonik_sensor", COL_METAL_PRT)
 
-# 9.6 HC-SR501 PIR Hareket Sensörü (Sağ kemer kolonu ön yüzünde — tepsiye bırakılan çöpü algılar)
+# 9.6 HC-SR501 PIR Hareket Sensörü (Üst kapalı gövde ön yüzünde, giriş penceresinin hemen üst sağında!)
 with BuildPart() as pir_dome_bp:
     Sphere(radius=11.0)
     with Locations((0.0, 0.0, 0.0)):
-        Box(24.0, 12.0, 24.0, align=(Align.CENTER, Align.MIN, Align.CENTER), mode=Mode.SUBTRACT)
+        Box(24.0, 14.0, 24.0, align=(Align.CENTER, Align.MIN, Align.CENTER), mode=Mode.SUBTRACT)
 
-with BuildPart() as pir_bp:
-    pir_x = BIN_R_OUT - 4.0
-    pir_z = Z_TRAY + 35.0
-    with Locations((pir_x, -28.0, pir_z)):
-        Box(16.0, 3.0, 24.0, align=(Align.CENTER, Align.MAX, Align.CENTER))
-    with Locations((pir_x, -31.0, pir_z)):
+with BuildPart() as pir_local_bp:
+    Box(28.0, 3.0, 24.0, align=(Align.CENTER, Align.MAX, Align.CENTER))
+    with Locations((0.0, -3.0, 0.0)):
         add(pir_dome_bp.part)
+
+pir_deg = 14.0
+pir_rad = math.radians(pir_deg)
+pir_seat_r = BIN_R_OUT + 2.0
+with BuildPart() as pir_bp:
+    with Locations((pir_seat_r * math.sin(pir_rad), -pir_seat_r * math.cos(pir_rad), WIN_Z0 + WIN_H + 22.0)):
+        with Locations(Rotation(0, 0, pir_deg)):
+            add(pir_local_bp.part)
 add_solid(pir_bp.part, "hc_sr501_pir_sensor", COL_PIR_DOME)
 
-# 9.7 16 mm Manuel Tetikleme Butonu (Sol kemer kolonu ön yüzünde)
-with BuildPart() as btn_bp:
-    btn_x = -BIN_R_OUT + 4.0
-    btn_z = Z_TRAY + 35.0
-    with Locations((btn_x, -28.0, btn_z)):
-        Box(16.0, 8.0, 22.0, align=(Align.CENTER, Align.MAX, Align.CENTER))
-    with Locations((btn_x, -36.0, btn_z)):
+# 9.7 16 mm Manuel Tetikleme Butonu (Giriş penceresinin üst solunda)
+with BuildPart() as btn_local_bp:
+    Box(20.0, 6.0, 20.0, align=(Align.CENTER, Align.MAX, Align.CENTER))
+    with Locations((0.0, -6.0, 0.0)):
         Box(12.0, 5.0, 12.0, align=(Align.CENTER, Align.MAX, Align.CENTER))
+
+btn_deg = -14.0
+btn_rad = math.radians(btn_deg)
+btn_seat_r = BIN_R_OUT + 2.0
+with BuildPart() as btn_bp:
+    with Locations((btn_seat_r * math.sin(btn_rad), -btn_seat_r * math.cos(btn_rad), WIN_Z0 + WIN_H + 22.0)):
+        with Locations(Rotation(0, 0, btn_deg)):
+            add(btn_local_bp.part)
 add_solid(btn_bp.part, "tetikleme_butonu_gpio23", COL_BUTTON)
 
 
